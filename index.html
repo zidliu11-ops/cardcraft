@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>红薯卡 CardCraft — 纯本地 Markdown 转 3:4 高颜值小红书 / 知识卡片 PNG 生成器</title>
+  <meta name="description" content="100% 纯浏览器本地运行，零登录零水印。粘贴 Markdown 或长文，一键智能分页并生成 1080×1440 高清 3:4 小红书与公众号知识卡片 PNG，内置 6 套杂志级主题。" />
+  <style>
+    :root {
+      --bg: #F6F7FB;
+      --surface: #FFFFFF;
+      --subtle: #F1F5F9;
+      --desk: #E6EAF2;
+      --ink-1: #0F172A;
+      --ink-2: #475569;
+      --ink-3: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --brand: #2563EB;
+      --brand-hover: #1D4ED8;
+      --brand-soft: #EFF6FF;
+      --rose: #E11D48;
+      --emerald: #059669;
+      --gold: #B45309;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1400px; margin: 0 auto; padding: 11px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #E11D48 0%, #2563EB 100%);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.24);
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 12px; color: var(--ink-3); }
+    .plan-pill {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border);
+    }
+    .plan-pill.pro { background: var(--emerald); color: #fff; border-color: transparent; }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .local-tag {
+      font-size: 12px; font-weight: 600; color: var(--emerald);
+      background: #ECFDF5; border: 1px solid #A7F3D0; padding: 4px 11px; border-radius: 999px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+    .btn-primary { background: var(--ink-1); color: #fff; }
+    .btn-primary:hover { background: var(--brand); transform: translateY(-1px); }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-rose:hover { background: #BE123C; transform: translateY(-1px); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-outline { background: #fff; color: var(--ink-1); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--subtle); }
+    .btn-ghost { background: transparent; color: var(--ink-2); }
+    .btn-ghost:hover { background: var(--subtle); color: var(--ink-1); }
+
+    /* Workspace Layout */
+    .workspace {
+      max-width: 1400px; margin: 0 auto; padding: 18px 22px 32px;
+      display: grid; grid-template-columns: 450px 1fr; gap: 18px; align-items: start;
+    }
+    .workspace > * { min-width: 0; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+
+    /* Left Editor Panel */
+    .editor-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border); background: #FAFBFD;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .editor-title { font-size: 13.5px; font-weight: 700; }
+    .tpl-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tpl-chip {
+      border: 1px solid var(--border-strong); background: #fff; color: var(--ink-2);
+      padding: 3px 9px; border-radius: 999px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .tpl-chip:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+    .editor-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .md-textarea {
+      width: 100%; height: 350px; resize: vertical;
+      border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px 14px;
+      font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
+      color: var(--ink-1); background: #FCFDFE; outline: none;
+    }
+    .md-textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .editor-tools {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .editor-hint { font-size: 11.5px; color: var(--ink-3); }
+
+    /* Theme Picker */
+    .section-lbl { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-card {
+      border: 1.5px solid var(--border); border-radius: 9px; padding: 8px 9px;
+      cursor: pointer; background: #fff; text-align: left; font: inherit; transition: all 0.14s ease;
+      position: relative;
+    }
+    .theme-card:hover { border-color: #94A3B8; }
+    .theme-card.active { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .theme-swatch {
+      height: 24px; border-radius: 5px; margin-bottom: 6px;
+      display: flex; align-items: center; padding: 0 7px; gap: 4px; border: 1px solid rgba(0,0,0,0.06);
+    }
+    .sw-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .theme-name { font-size: 12px; font-weight: 700; color: var(--ink-1); display: block; }
+    .theme-lock { font-size: 10px; color: var(--gold); font-weight: 600; }
+
+    /* Meta inputs */
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+    .field input {
+      height: 33px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border-strong);
+      font: inherit; font-size: 12.5px; outline: none;
+    }
+    .field input:focus { border-color: var(--brand); }
+    .toggles-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
+    .toggles-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    /* Right Preview Desk */
+    .preview-head {
+      padding: 13px 18px; border-bottom: 1px solid var(--border); background: #FAFBFD;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .preview-meta { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+    .preview-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .cards-desk {
+      background: var(--desk);
+      padding: 22px;
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+      align-content: start;
+    }
+
+    .card-tile {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-canvas-wrap {
+      border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-card);
+      background: #fff; aspect-ratio: 3 / 4; position: relative;
+      transition: transform 0.18s ease;
+    }
+    .card-canvas-wrap:hover { transform: translateY(-3px); }
+    .card-canvas-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .card-tile-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--ink-2); font-weight: 600; padding: 0 2px;
+    }
+
+    /* Bottom Support Strip */
+    .bottom-strip {
+      max-width: 1400px; margin: 0 auto 28px; padding: 0 22px;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px;
+    }
+    .support-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .support-box h3 { margin: 0 0 6px; font-size: 15px; }
+    .support-box p { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-2); }
+    .qr-mini {
+      flex-shrink: 0; text-align: center; padding: 8px; border: 1px solid var(--border);
+      border-radius: 10px; background: #FAFBFD;
+    }
+    .qr-mini img { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; display: block; }
+    .qr-mini span { display: block; font-size: 11px; color: var(--ink-2); font-weight: 600; margin-top: 4px; }
+
+    .tools-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .tools-box h3 { margin: 0 0 8px; font-size: 15px; }
+    .tool-links { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; }
+    .tool-links a { color: var(--brand); text-decoration: none; font-weight: 600; }
+    .tool-links a:hover { text-decoration: underline; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px); display: grid; place-items: center; padding: 18px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 16px; max-width: 560px; width: 100%; padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .modal-top h2 { margin: 0; font-size: 17px; }
+    .close-btn { border: none; background: var(--subtle); width: 28px; height: 28px; border-radius: 7px; font-size: 18px; cursor: pointer; }
+    .modal-pay {
+      display: flex; gap: 14px; align-items: center; background: #FAFBFD;
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .modal-pay img { width: 100px; height: 100px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .modal-pay p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+    .key-row { display: flex; gap: 8px; }
+    .key-row input { flex: 1; height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; font-family: var(--font-mono); text-transform: uppercase; }
+    .key-msg { font-size: 12px; font-weight: 600; min-height: 16px; }
+    .key-msg.ok { color: var(--emerald); }
+    .key-msg.err { color: var(--rose); }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 90;
+      background: #0F172A; color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600;
+    }
+
+    @media (max-width: 980px) {
+      .workspace, .bottom-strip { grid-template-columns: 1fr; }
+      .support-box { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">卡</div>
+        <div>
+          <div class="brand-name">红薯卡 CardCraft <span id="planPill" class="plan-pill">免费无水印版</span></div>
+          <div class="brand-sub">Markdown / 长文一键生成 1080×1440 高清 3:4 小红书与知识卡片 PNG</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="local-tag">● 纯本地 2× 高清 Canvas 渲染 · 零登录</span>
+        <button id="btnOpenPro" type="button" class="btn btn-rose btn-sm">解锁全部 6 套主题 &amp; 无限分页 ¥9.9</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Control & Markdown Editor -->
+    <section class="panel">
+      <div class="editor-head">
+        <span class="editor-title">输入正文（用 <code>---</code> 手动分页，或一键智能分页）</span>
+        <div class="tpl-row">
+          <button type="button" class="tpl-chip" data-tpl="ai">AI 效率干货</button>
+          <button type="button" class="tpl-chip" data-tpl="dev">技术踩坑复盘</button>
+          <button type="button" class="tpl-chip" data-tpl="career">职场清单</button>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <textarea id="mdInput" class="md-textarea" spellcheck="false"></textarea>
+
+        <div class="editor-tools">
+          <span class="editor-hint">支持 `# 标题` `## 小节` `- 列表` `> 金句高亮` `**加粗**`</span>
+          <button id="btnAutoPaginate" type="button" class="btn btn-outline btn-xs">⚡ 一键智能自动分页</button>
+        </div>
+
+        <div>
+          <div class="section-lbl">
+            <span>杂志级视觉主题（3:4 黄金比例 · 1080×1440px）</span>
+            <span id="themeHint" style="font-weight:500;color:#64748B;">免费可用 3 套 · Pro 全解锁</span>
+          </div>
+          <div id="themeGrid" class="theme-grid"></div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="field">
+            <label for="inpTag">顶部栏目角标</label>
+            <input id="inpTag" type="text" value="效率工作流 · 深度实测" />
+          </div>
+          <div class="field">
+            <label for="inpAuthor">底部作者署名</label>
+            <input id="inpAuthor" type="text" value="@极简效率工坊" />
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label><input id="chkPageNum" type="checkbox" checked /> 显示页码（01 / 04）</label>
+          <label><input id="chkFooter" type="checkbox" checked /> 显示底部署名栏</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Live 3:4 High-DPI Card Gallery -->
+    <section class="panel">
+      <div class="preview-head">
+        <span id="previewMeta" class="preview-meta tabular">实时生成 4 张 1080×1440 Retina 高清卡片（3:4）</span>
+        <div class="preview-actions">
+          <button id="btnExportAll" type="button" class="btn btn-primary btn-sm">一键批量导出全部高清 PNG</button>
+        </div>
+      </div>
+      <div id="cardsDesk" class="cards-desk"></div>
+    </section>
+  </main>
+
+  <section class="bottom-strip">
+    <div class="support-box">
+      <div>
+        <h3>告别会员水印！如果红薯卡帮你省下 1 小时排版时间</h3>
+        <p>红薯卡 CardCraft 100% 在本地浏览器渲染，零登录、免费版导出 3 张卡片零水印。欢迎微信扫码赞赏 <strong>¥1–¥9.9</strong> 支持独立开发持续更新，赞赏满 ¥9.9 发截图至 <code>zid.liu11@gmail.com</code> 即得永久 Pro 激活码（与《票汇 Pro》通用！）解锁全部 6 套杂志主题与最多 18 张批量导出。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnOpenProBottom" type="button" class="btn btn-rose btn-sm">输入 / 获取 ¥9.9 Pro 激活码</button>
+          <a href="https://github.com/zidliu11-ops/cardcraft" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub 开源仓库 ↗</a>
+        </div>
+      </div>
+      <div class="qr-mini">
+        <img src="https://raw.githubusercontent.com/zidliu11-ops/export-ai-n8n-workflows/main/wechat-tip-qr.jpg" alt="微信赞赏码" />
+        <span>微信赞赏支持更新</span>
+      </div>
+    </div>
+
+    <div class="tools-box">
+      <h3>极简效率工坊 · 全部免费纯本地工具</h3>
+      <div class="tool-links">
+        <a href="https://zidliu11-ops.github.io/piaohui/" target="_blank" rel="noopener noreferrer">🧾 票汇 Pro — 纯本地电子发票汇总 Excel + 查重 + A4 双拼打印 ↗</a>
+        <a href="https://zidliu11-ops.github.io/crystal-ai-demo/" target="_blank" rel="noopener noreferrer">💎 CrystalCraft Studio — Three.js 3D 光学水晶定制与外贸 BOM 报价台 ↗</a>
+        <a href="https://github.com/zidliu11-ops/export-ai-n8n-workflows" target="_blank" rel="noopener noreferrer">⚡ 5 合 1 跨境外贸与企业 AI 自动化 n8n 生产级工作流 JSON ↗</a>
+        <span style="color:#64748B;margin-top:4px;">企业工具 / AI 工作流定制合作：<code>zid.liu11@gmail.com</code></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pro Modal -->
+  <div id="proModal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <h2>解锁 红薯卡 CardCraft Pro 永久版（¥9.9）</h2>
+          <div style="font-size:12.5px;color:#64748B;margin-top:2px;">一次买断永久本地生效，与《票汇 Pro》激活码互通！</div>
+        </div>
+        <button id="btnCloseModal" type="button" class="close-btn">&times;</button>
+      </div>
+      <div id="proNotice" style="font-size:12.5px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 12px;border-radius:8px;" class="hidden"></div>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:#334155;display:flex;flex-direction:column;gap:5px;">
+        <li>✓ 解锁全部 <strong>6 套杂志级高转化视觉主题</strong>（含暗夜鎏金 / 克莱因杂志 / 苹果便签）</li>
+        <li>✓ 取消免费版 3 张导出上限，支持一次批量导出最多 <strong>18 张</strong> 1080×1440 Retina PNG</li>
+        <li>✓ 无水印、无订阅、纯本地浏览器永久生效</li>
+      </ul>
+      <div class="modal-pay">
+        <img src="https://raw.githubusercontent.com/zidliu11-ops/export-ai-n8n-workflows/main/wechat-tip-qr.jpg" alt="微信赞赏码" />
+        <div>
+          <strong style="font-size:13px;">微信扫码赞赏 ¥9.9 获取永久激活码</strong>
+          <p style="margin-top:4px;">赞赏后将截图发送至邮箱 <code>zid.liu11@gmail.com</code>（或前往面包多「极简效率工坊」主页），即刻发放专属永久激活码。</p>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;color:#475569;">输入 Pro 激活码立即解锁：</div>
+        <div class="key-row">
+          <input id="inpKey" type="text" placeholder="PHPRO-XXXX-XXXX-XXXX" />
+          <button id="btnActivate" type="button" class="btn btn-emerald">立即激活</button>
+        </div>
+        <div id="keyMsg" class="key-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // Shared offline checksum license verification (compatible with Piaohui Pro keys!)
+    const LICENSE_KEY = 'piaohui_pro_license_v1';
+    const SALT = 'PH2026-LOCAL-INVOICE-FLOW';
+    function fnv1a(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+      return (h >>> 0).toString(36).toUpperCase().padStart(8, '0');
+    }
+    function verifyKey(raw) {
+      const m = (raw || '').trim().toUpperCase().match(/^PHPRO-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+      if (!m) return false;
+      return fnv1a(`${m[1]}-${m[2]}-${SALT}`).slice(-4) === m[3];
+    }
+    let isPro = (() => { try { return verifyKey(localStorage.getItem(LICENSE_KEY)); } catch { return false; } })();
+
+    const THEMES = [
+      {
+        id: 'swiss', name: '瑞士极简白', pro: false,
+        bg: '#FFFFFF', bg2: '#F8FAFC', cardBorder: '#E2E8F0',
+        ink: '#0F172A', sub: '#475569', muted: '#94A3B8',
+        accent: '#2563EB', quoteBg: '#EFF6FF', badgeBg: '#EFF6FF', badgeInk: '#1D4ED8',
+        topStripe: '#2563EB', font: '"PingFang SC", "Inter", "Microsoft YaHei", sans-serif',
+      },
+      {
+        id: 'ivory', name: '轻奢奶油刊', pro: false,
+        bg: '#FAF7F0', bg2: '#F3EDE0', cardBorder: '#E7DEC8',
+        ink: '#1C1917', sub: '#57534E', muted: '#A8A29E',
+        accent: '#B45309', quoteBg: '#FEF3C7', badgeBg: '#F5EFE0', badgeInk: '#92400E',
+        topStripe: '#B45309', font: 'Georgia, "Songti SC", "PingFang SC", serif',
+      },
+      {
+        id: 'emerald', name: '翡翠极简笔记', pro: false,
+        bg: '#F2FBF7', bg2: '#E6F7EF', cardBorder: '#BBF7D0',
+        ink: '#064E3B', sub: '#334155', muted: '#64748B',
+        accent: '#059669', quoteBg: '#DCFCE7', badgeBg: '#D1FAE5', badgeInk: '#047857',
+        topStripe: '#059669', font: '"PingFang SC", "Inter", "Microsoft YaHei", sans-serif',
+      },
+      {
+        id: 'obsidian', name: '暗夜鎏金', pro: true,
+        bg: '#0F172A', bg2: '#1E293B', cardBorder: '#334155',
+        ink: '#F8FAFC', sub: '#CBD5E1', muted: '#94A3B8',
+        accent: '#F59E0B', quoteBg: '#1E293B', badgeBg: 'rgba(245,158,11,0.16)', badgeInk: '#FBBF24',
+        topStripe: '#F59E0B', font: '"PingFang SC", "Inter", "Microsoft YaHei", sans-serif',
+      },
+      {
+        id: 'klein', name: '克莱因杂志', pro: true,
+        bg: '#FFFFFF', bg2: '#EFF6FF', cardBorder: '#BFDBFE',
+        ink: '#0F172A', sub: '#334155', muted: '#64748B',
+        accent: '#1D4ED8', quoteBg: '#DBEAFE', badgeBg: '#1D4ED8', badgeInk: '#FFFFFF',
+        topStripe: '#1D4ED8', headerBand: '#1D4ED8', font: '"PingFang SC", "Inter", "Microsoft YaHei", sans-serif',
+      },
+      {
+        id: 'apple', name: '苹果便签风', pro: true,
+        bg: '#FFFCF5', bg2: '#FFF8E7', cardBorder: '#F3E8C8',
+        ink: '#1F2937', sub: '#4B5563', muted: '#9CA3AF',
+        accent: '#D97706', quoteBg: '#FEF3C7', badgeBg: '#FEF3C7', badgeInk: '#B45309',
+        topStripe: '#F59E0B', font: '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif',
+      },
+    ];
+
+    const TEMPLATES = {
+      ai: `# 2026 打工人效率翻倍的 4 个纯本地神器\n\n> 告别年费 ¥299 的云端会员，所有文件在自己电脑浏览器里跑完，零上传、零广告、零隐私泄露！\n\n## 为什么越来越多人转向「本地优先」工具？\n- 公司发票、合同、报价单传到陌生服务器隐患极大\n- 免费在线网站动不动限速、加丑水印、强制扫码关注\n- 现代浏览器已自带 WebAssembly 与 Canvas 算力，断网也能飞快处理\n---\n## 01 · 年底报销救星：电子发票秒汇总\n- 拖入几十张数电普票/专票、高铁票、滴滴电子发票 PDF\n- **毫秒级自动查重**：重复发票号自动标红拦截，彻底避免被财务打回\n- **一键导出财务三表 Excel**：明细台账 + 费用分类汇总 + 查重核查表\n- **一键 A4 双拼打印 PDF**：自带居中虚线裁剪线，直接打印贴票\n\n> 实测 30 张发票从 1 小时压缩到 8 秒钟！\n---\n## 02 · 自媒体排版利器：红薯卡 CardCraft\n- 写完文字或 Markdown 粘贴进来，直接输出 **1080×1440 Retina 高清 3:4 卡片**\n- 支持一键智能自动分页，不用手动在设计软件里反复调框对齐\n- 内置 6 套高质感杂志级排版配色，点击即可批量保存发笔记\n\n> 好内容配好排版，收藏率与转发率直接翻倍。`,
+      dev: `# Three.js 物理玻璃渲染踩坑实录\n\n> 做 3D 光学 K9 水晶内雕预览时，玻璃壳完美折射，里面的 Logo 贴图却凭空消失了？\n\n## 问题根因拆解\n- 开启 MeshPhysicalMaterial 的 **transmission > 0** 后，Three.js 会先离屏渲染一张背景透射缓冲纹理\n- 出于排序性能考虑，这张透射纹理 **只渲染 opaque 不透明队列**\n- 所有设置了 transparent: true 的内部文字/Logo 平面都会被直接跳过！\n---\n## 两行代码彻底解决\n- 把内部雕刻材质的 **transparent 设为 false**\n- 同步开启 **alphaTest: 0.22** 镂空透明背景像素\n- 这样内部图案进入不透明渲染通道，外层 K9 水晶（IOR 1.54）会自动对内部文字产生真实光学折射！\n\n> 左 45° 旋转时甚至能看到切面上的二次折射倒影，质感直接拉满。`,
+      career: `# 年终述职 PPT 拿高分的 5 条底层逻辑\n\n> 老板每天看十几份述职，真正能记住的只有「数据结果」和「明年增量」。\n\n## 避开 3 个低效流水账陷阱\n- ❌ 不要按时间线罗列“我今年做了 A、B、C”\n- ❌ 不要只写“协助、参与、负责”，没有量化产出\n- ❌ 不要把 200 字密密麻麻塞满一整页幻灯片\n---\n## 高分述职黄金三段式\n- **1. 业务结果先行**：用 3 个核心数字总结全年贡献（降本/增效/创收）\n- **2. 关键方法沉淀**：提炼 1–2 套可复用 SOP 或自动化工具，体现不可替代性\n- **3. 明年作战路线**：带着明确目标、资源需求与里程碑找老板要支持\n\n> 收藏这份清单，述职前对照改一遍，逻辑清晰度立刻拉高两个档次！`,
+    };
+
+    let currentThemeId = 'swiss';
+    let renderedCards = [];
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      planPill: $('planPill'),
+      mdInput: $('mdInput'),
+      themeGrid: $('themeGrid'),
+      inpTag: $('inpTag'),
+      inpAuthor: $('inpAuthor'),
+      chkPageNum: $('chkPageNum'),
+      chkFooter: $('chkFooter'),
+      previewMeta: $('previewMeta'),
+      cardsDesk: $('cardsDesk'),
+      btnAutoPaginate: $('btnAutoPaginate'),
+      btnExportAll: $('btnExportAll'),
+      proModal: $('proModal'),
+      proNotice: $('proNotice'),
+      btnOpenPro: $('btnOpenPro'),
+      btnOpenProBottom: $('btnOpenProBottom'),
+      btnCloseModal: $('btnCloseModal'),
+      inpKey: $('inpKey'),
+      btnActivate: $('btnActivate'),
+      keyMsg: $('keyMsg'),
+      toast: $('toast'),
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2600);
+    }
+
+    function updatePlanUI() {
+      if (isPro) {
+        els.planPill.textContent = 'Pro 永久版已激活';
+        els.planPill.classList.add('pro');
+        els.btnOpenPro.textContent = 'Pro 已激活 ✓';
+      } else {
+        els.planPill.textContent = '免费无水印版';
+        els.planPill.classList.remove('pro');
+        els.btnOpenPro.textContent = '解锁全部 6 套主题 & 无限分页 ¥9.9';
+      }
+      renderThemePicker();
+    }
+
+    function openProModal(notice = '') {
+      if (notice) {
+        els.proNotice.textContent = notice;
+        els.proNotice.classList.remove('hidden');
+      } else {
+        els.proNotice.classList.add('hidden');
+      }
+      els.keyMsg.textContent = '';
+      els.proModal.classList.remove('hidden');
+    }
+
+    function renderThemePicker() {
+      els.themeGrid.innerHTML = THEMES.map((t) => {
+        const locked = t.pro && !isPro;
+        return `
+          <button type="button" class="theme-card ${t.id === currentThemeId ? 'active' : ''}" data-theme="${t.id}">
+            <div class="theme-swatch" style="background:${t.bg};">
+              <span class="sw-dot" style="background:${t.accent}"></span>
+              <span class="sw-dot" style="background:${t.ink}"></span>
+            </div>
+            <span class="theme-name">${t.name}</span>
+            ${locked ? '<span class="theme-lock">Pro 解锁</span>' : '<span class="theme-lock" style="color:#059669;">免费可用</span>'}
+          </button>
+        `;
+      }).join('');
+
+      els.themeGrid.querySelectorAll('.theme-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = THEMES.find((x) => x.id === btn.dataset.theme);
+          if (!t) return;
+          if (t.pro && !isPro) {
+            openProModal(`「${t.name}」为 Pro 杂志级主题。解锁 ¥9.9 永久 Pro 版即可使用全部 6 套主题与无限批量导出！`);
+            return;
+          }
+          currentThemeId = t.id;
+          renderThemePicker();
+          renderCards();
+        });
+      });
+    }
+
+    // Wrap CJK + ASCII tokens cleanly without splitting English words/numbers mid-word
+    function wrapTextLines(ctx, text, maxWidth) {
+      const tokens = text.match(/[A-Za-z0-9_.×%+-]+|\s+|./g) || [];
+      const lines = [];
+      let line = '';
+      for (const tok of tokens) {
+        const test = line + tok;
+        if (ctx.measureText(test).width > maxWidth && line.trim().length > 0) {
+          lines.push(line.trimEnd());
+          line = tok.trimStart();
+        } else {
+          line = test;
+        }
+      }
+      if (line.trim()) lines.push(line.trimEnd());
+      return lines;
+    }
+
+    // Draw line supporting simple **bold** segments
+    function drawRichLine(ctx, text, x, y, fontSize, fontFamily, normalColor, boldColor) {
+      const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+      let cx = x;
+      for (const part of parts) {
+        const isBold = part.startsWith('**') && part.endsWith('**');
+        const clean = isBold ? part.slice(2, -2) : part;
+        ctx.font = `${isBold ? '700' : '400'} ${fontSize}px ${fontFamily}`;
+        ctx.fillStyle = isBold ? boldColor : normalColor;
+        ctx.fillText(clean, cx, y);
+        cx += ctx.measureText(clean).width;
+      }
+    }
+
+    function renderSingleCard(slideMd, index, total, theme) {
+      const W = 1080, H = 1440;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Background subtle vertical gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, theme.bg);
+      bgGrad.addColorStop(1, theme.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Top accent stripe or Magazine header band
+      if (theme.headerBand) {
+        ctx.fillStyle = theme.headerBand;
+        ctx.fillRect(0, 0, W, 152);
+      } else {
+        ctx.fillStyle = theme.topStripe;
+        ctx.fillRect(0, 0, W, 16);
+      }
+
+      // Subtle inner frame border
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, theme.headerBand ? 186 : 54, W - 84, theme.headerBand ? H - 236 : H - 108);
+
+      const padX = 88;
+      const contentW = W - padX * 2;
+      let y = theme.headerBand ? 96 : 124;
+
+      // Top Pill Tag + Page Counter
+      const tagText = els.inpTag.value.trim() || '知识卡片';
+      ctx.font = `600 28px ${theme.font}`;
+      const tagW = ctx.measureText(tagText).width + 44;
+      if (theme.headerBand) {
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.beginPath(); ctx.roundRect(padX, y - 34, tagW, 50, 25); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(tagText, padX + 22, y + 1);
+      } else {
+        ctx.fillStyle = theme.badgeBg;
+        ctx.beginPath(); ctx.roundRect(padX, y - 34, tagW, 50, 25); ctx.fill();
+        ctx.fillStyle = theme.badgeInk;
+        ctx.fillText(tagText, padX + 22, y + 1);
+      }
+
+      if (els.chkPageNum.checked) {
+        const pageStr = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        ctx.font = '700 28px "SF Mono", Menlo, monospace';
+        ctx.fillStyle = theme.headerBand ? 'rgba(255,255,255,0.9)' : theme.muted;
+        ctx.textAlign = 'right';
+        ctx.fillText(pageStr, W - padX, y + 1);
+        ctx.textAlign = 'left';
+      }
+
+      y = theme.headerBand ? 268 : 230;
+      const maxContentY = H - 155;
+
+      // Parse slide markdown lines
+      const rawLines = slideMd.split('\n');
+      for (const raw of rawLines) {
+        const line = raw.trim();
+        if (!line) { y += 22; continue; }
+        if (y > maxContentY) break;
+
+        if (line.startsWith('# ')) {
+          const text = line.slice(2).trim();
+          ctx.font = `800 66px ${theme.font}`;
+          const wrapped = wrapTextLines(ctx, text, contentW);
+          ctx.fillStyle = theme.ink;
+          for (const wl of wrapped) {
+            ctx.fillText(wl, padX, y);
+            y += 88;
+          }
+          // Accent underline bar
+          ctx.fillStyle = theme.accent;
+          ctx.beginPath(); ctx.roundRect(padX, y - 48, 128, 10, 5); ctx.fill();
+          y += 16;
+        } else if (line.startsWith('## ')) {
+          const text = line.slice(3).trim();
+          y += 14;
+          ctx.font = `700 44px ${theme.font}`;
+          const wrapped = wrapTextLines(ctx, text, contentW - 22);
+          // Left vertical accent pill
+          ctx.fillStyle = theme.accent;
+          ctx.beginPath(); ctx.roundRect(padX, y - 36, 9, wrapped.length * 60 - 12, 4); ctx.fill();
+          ctx.fillStyle = theme.ink;
+          for (const wl of wrapped) {
+            ctx.fillText(wl, padX + 26, y);
+            y += 60;
+          }
+          y += 10;
+        } else if (line.startsWith('> ')) {
+          const text = line.slice(2).trim();
+          ctx.font = `600 34px ${theme.font}`;
+          const wrapped = wrapTextLines(ctx, text, contentW - 64);
+          const boxH = wrapped.length * 52 + 44;
+          y += 6;
+          ctx.fillStyle = theme.quoteBg;
+          ctx.beginPath(); ctx.roundRect(padX, y - 34, contentW, boxH, 16); ctx.fill();
+          ctx.fillStyle = theme.accent;
+          ctx.beginPath(); ctx.roundRect(padX, y - 34, 10, boxH, 5); ctx.fill();
+          ctx.fillStyle = theme.ink;
+          let qy = y + 14;
+          for (const wl of wrapped) {
+            ctx.fillText(wl, padX + 34, qy);
+            qy += 52;
+          }
+          y += boxH - 10;
+        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+          const text = line.slice(2).trim();
+          const plain = text.replace(/\*\*/g, '');
+          ctx.font = `400 35px ${theme.font}`;
+          const wrappedPlain = wrapTextLines(ctx, plain, contentW - 44);
+          // Bullet dot
+          ctx.fillStyle = theme.accent;
+          ctx.beginPath(); ctx.arc(padX + 12, y - 12, 8, 0, Math.PI * 2); ctx.fill();
+          // Render lines cleanly
+          if (wrappedPlain.length === 1) {
+            drawRichLine(ctx, text, padX + 38, y, 35, theme.font, theme.sub, theme.ink);
+            y += 58;
+          } else {
+            ctx.fillStyle = theme.sub;
+            for (const wl of wrappedPlain) {
+              ctx.fillText(wl, padX + 38, y);
+              y += 54;
+            }
+            y += 6;
+          }
+        } else {
+          const plain = line.replace(/\*\*/g, '');
+          ctx.font = `400 35px ${theme.font}`;
+          const wrapped = wrapTextLines(ctx, plain, contentW);
+          ctx.fillStyle = theme.sub;
+          for (const wl of wrapped) {
+            ctx.fillText(wl, padX, y);
+            y += 56;
+          }
+          y += 8;
+        }
+      }
+
+      // Footer bar
+      if (els.chkFooter.checked) {
+        const footY = H - 92;
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(padX, footY - 38); ctx.lineTo(W - padX, footY - 38); ctx.stroke();
+
+        ctx.font = `600 26px ${theme.font}`;
+        ctx.fillStyle = theme.muted;
+        ctx.fillText(els.inpAuthor.value.trim() || '@红薯卡 CardCraft', padX, footY + 4);
+
+        ctx.textAlign = 'right';
+        ctx.font = '500 24px "SF Mono", Menlo, monospace';
+        ctx.fillText('SWIPE FOR MORE →', W - padX, footY + 4);
+        ctx.textAlign = 'left';
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function renderCards() {
+      const raw = els.mdInput.value.trim();
+      const slides = raw
+        ? raw.split(/\n---+\n/).map((s) => s.trim()).filter(Boolean)
+        : ['# 红薯卡 CardCraft\n\n请在左侧输入文字或点击上方模板一键体验！'];
+
+      const theme = THEMES.find((t) => t.id === currentThemeId) || THEMES[0];
+      renderedCards = slides.map((s, idx) => renderSingleCard(s, idx, slides.length, theme));
+
+      els.previewMeta.textContent = `实时生成 ${renderedCards.length} 张 1080×1440 Retina 高清卡片（3:4 · ${theme.name}）`;
+      els.cardsDesk.innerHTML = renderedCards
+        .map((url, i) => `
+          <div class="card-tile">
+            <div class="card-canvas-wrap">
+              <img src="${url}" alt="第 ${i + 1} 张知识卡片预览" />
+            </div>
+            <div class="card-tile-foot">
+              <span class="tabular">第 ${String(i + 1).padStart(2, '0')} 张 · 1080×1440</span>
+              <button type="button" class="btn btn-outline btn-xs" data-dl="${i}">保存 PNG</button>
+            </div>
+          </div>
+        `)
+        .join('');
+
+      els.cardsDesk.querySelectorAll('button[data-dl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.dl);
+          if (!isPro && idx >= 3) {
+            openProModal('免费版支持导出前 3 张无水印高清卡片，解锁 ¥9.9 永久 Pro 版即可无限批量导出全部卡片！');
+            return;
+          }
+          downloadUrl(renderedCards[idx], `CardCraft_0${idx + 1}.png`);
+          showToast(`已导出第 ${idx + 1} 张 1080×1440 高清卡片 PNG`);
+        });
+      });
+    }
+
+    function downloadUrl(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // Smart Auto-Pagination (splits long plain/markdown text into balanced 3:4 slides, never orphaning quotes)
+    els.btnAutoPaginate.addEventListener('click', () => {
+      const clean = els.mdInput.value.replace(/\n---+\n/g, '\n\n').trim();
+      const blocks = clean.split(/\n{2,}/).filter(Boolean);
+      const slides = [];
+      let cur = [];
+      let weight = 0;
+      for (const b of blocks) {
+        const w = b.length + (b.startsWith('#') ? 60 : 20);
+        const isShortQuote = b.startsWith('> ') && b.length < 90;
+        const limit = isShortQuote ? 340 : 250;
+        if (cur.length > 0 && !isShortQuote && (weight + w > limit || b.startsWith('## '))) {
+          slides.push(cur.join('\n\n'));
+          cur = [b];
+          weight = w;
+        } else {
+          cur.push(b);
+          weight += w;
+        }
+      }
+      if (cur.length) slides.push(cur.join('\n\n'));
+      els.mdInput.value = slides.join('\n---\n');
+      renderCards();
+      showToast(`已智能分页为 ${slides.length} 张均衡卡片`);
+    });
+
+    els.btnExportAll.addEventListener('click', () => {
+      const limit = isPro ? renderedCards.length : Math.min(3, renderedCards.length);
+      for (let i = 0; i < limit; i++) {
+        setTimeout(() => downloadUrl(renderedCards[i], `CardCraft_${String(i + 1).padStart(2, '0')}.png`), i * 220);
+      }
+      if (!isPro && renderedCards.length > 3) {
+        openProModal(`已免费导出前 3 张无水印高清卡片！剩余 ${renderedCards.length - 3} 张解锁 ¥9.9 永久 Pro 版即可一键全量导出。`);
+      } else {
+        showToast(`已批量导出全部 ${limit} 张 1080×1440 高清 PNG`);
+      }
+    });
+
+    document.querySelectorAll('.tpl-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        els.mdInput.value = TEMPLATES[chip.dataset.tpl] || TEMPLATES.ai;
+        renderCards();
+        showToast('已切换模板并重新渲染高清卡片');
+      });
+    });
+
+    [els.mdInput, els.inpTag, els.inpAuthor, els.chkPageNum, els.chkFooter].forEach((el) => {
+      el.addEventListener('input', renderCards);
+      el.addEventListener('change', renderCards);
+    });
+
+    [els.btnOpenPro, els.btnOpenProBottom].forEach((b) => b.addEventListener('click', () => openProModal()));
+    els.btnCloseModal.addEventListener('click', () => els.proModal.classList.add('hidden'));
+    els.proModal.addEventListener('click', (e) => { if (e.target === els.proModal) els.proModal.classList.add('hidden'); });
+
+    els.btnActivate.addEventListener('click', () => {
+      const k = els.inpKey.value.trim().toUpperCase();
+      if (verifyKey(k)) {
+        isPro = true;
+        try { localStorage.setItem(LICENSE_KEY, k); } catch {}
+        updatePlanUI();
+        els.keyMsg.textContent = '激活成功！全部 6 套杂志主题与无限张数批量导出已永久解锁。';
+        els.keyMsg.className = 'key-msg ok';
+        showToast('CardCraft Pro 永久版已激活！');
+        setTimeout(() => els.proModal.classList.add('hidden'), 1000);
+      } else {
+        els.keyMsg.textContent = '激活码无效，请核对格式（PHPRO-XXXX-XXXX-XXXX）。';
+        els.keyMsg.className = 'key-msg err';
+      }
+    });
+
+    els.mdInput.value = TEMPLATES.ai;
+    updatePlanUI();
+    renderCards();
+  </script>
+</body>
+</html>
