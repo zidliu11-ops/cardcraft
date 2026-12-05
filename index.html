@@ -3,8 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>红薯卡 CardCraft — 纯本地 Markdown 转 3:4 高颜值小红书 / 知识卡片 PNG 生成器</title>
-  <meta name="description" content="100% 纯浏览器本地运行，零登录零水印。粘贴 Markdown 或长文，一键智能分页并生成 1080×1440 高清 3:4 小红书与公众号知识卡片 PNG，内置 6 套杂志级主题。" />
+  <title>红薯卡 CardCraft — Markdown转小红书卡片 · 知识卡片1080x1440 · 年终总结小红书图文模板（免登录无水印）</title>
+  <meta name="description" content="100% 纯浏览器本地运行，免登录无水印！支持 Markdown转小红书卡片、年终总结小红书图文模板、一键智能分页输出 1080×1440 高清 3:4 知识卡片 PNG，内置 6 套杂志级视觉主题。" />
+  <meta name="keywords" content="Markdown转小红书卡片,知识卡片1080x1440,年终总结小红书图文模板,免登录无水印,小红书图文生成器,长文转知识卡片,红薯卡CardCraft" />
+  <link rel="canonical" href="https://zidliu11-ops.github.io/cardcraft/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="红薯卡 CardCraft" />
+  <meta property="og:title" content="红薯卡 CardCraft — Markdown转小红书卡片 · 知识卡片1080x1440（免登录无水印）" />
+  <meta property="og:description" content="纯本地 2× Retina Canvas 渲染，免登录无水印！粘贴 Markdown 或年终总结文案，一键智能分页生成 1080×1440 高清 3:4 小红书与公众号知识卡片 PNG。" />
+  <meta property="og:url" content="https://zidliu11-ops.github.io/cardcraft/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/zidliu11-ops/export-ai-n8n-workflows/main/wechat-tip-qr.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="红薯卡 CardCraft — Markdown转小红书卡片 · 知识卡片1080x1440" />
+  <meta name="twitter:description" content="免登录无水印纯本地工具：内置年终总结小红书图文模板与 6 套杂志级配色，一键批量导出 1080×1440 PNG。" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "红薯卡 CardCraft",
+      "alternateName": "CardCraft Markdown转小红书知识卡片生成器",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web, Windows, macOS, Linux",
+      "browserRequirements": "Requires HTML5 Canvas",
+      "softwareVersion": "1.2",
+      "inLanguage": "zh-CN",
+      "url": "https://zidliu11-ops.github.io/cardcraft/",
+      "description": "纯本地 Markdown转小红书卡片 与 知识卡片1080x1440 生成器，内置年终总结小红书图文模板，免登录无水印，支持一键智能分页与6套杂志级视觉主题。",
+      "keywords": "Markdown转小红书卡片,知识卡片1080x1440,年终总结小红书图文模板,免登录无水印",
+      "featureList": [
+        "100% 纯浏览器本地渲染，免登录无水印",
+        "支持 Markdown转小红书卡片 与一键智能自动分页",
+        "原生 1080×1440 3:4 Retina 高清 PNG 输出",
+        "内置年终总结小红书图文模板与 6 套杂志级视觉主题"
+      ],
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "CNY", "name": "免费无水印版" },
+        { "@type": "Offer", "price": "9.9", "priceCurrency": "CNY", "name": "红薯卡 + 票汇 Pro 双工具永久买断版" }
+      ]
+    }
+  </script>
   <style>
     :root {
       --bg: #F6F7FB;
@@ -65,6 +102,7 @@
       background: var(--subtle); color: var(--ink-2); border: 1px solid var(--border);
     }
     .plan-pill.pro { background: var(--emerald); color: #fff; border-color: transparent; }
+    .plan-pill.urgent { background: #D97706; color: #fff; border-color: transparent; }
     .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .local-tag {
       font-size: 12px; font-weight: 600; color: var(--emerald);
@@ -86,6 +124,13 @@
     .btn-rose:hover { background: #BE123C; transform: translateY(-1px); }
     .btn-emerald { background: var(--emerald); color: #fff; }
     .btn-emerald:hover { background: #047857; }
+    .btn-amber { background: #D97706; color: #fff; }
+    .btn-amber:hover { background: #B45309; }
+    .btn-warm { background: linear-gradient(135deg, #EA580C 0%, #D97706 100%); color: #fff; width: 100%; }
+    .btn-warm:hover { filter: brightness(0.95); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .link-btn { background: none; border: none; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--brand); cursor: pointer; text-align: left; }
+    .link-btn:hover { text-decoration: underline; }
     .btn-outline { background: #fff; color: var(--ink-1); border-color: var(--border-strong); }
     .btn-outline:hover { background: var(--subtle); }
     .btn-ghost { background: transparent; color: var(--ink-2); }
@@ -244,6 +289,43 @@
     .key-msg.ok { color: var(--emerald); }
     .key-msg.err { color: var(--rose); }
 
+    /* Urgent 7-day Honor Pass */
+    .urgent-box {
+      background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .urgent-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .urgent-copy { flex: 1; min-width: 190px; font-size: 12px; color: #78350F; line-height: 1.45; }
+    .urgent-copy strong { display: block; font-size: 12.5px; color: #92400E; margin-bottom: 2px; }
+    .urgent-confirm {
+      background: #fff; border: 1px solid #FCD34D; border-radius: 8px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--ink-2);
+    }
+    .urgent-confirm p { margin: 0; line-height: 1.5; }
+    .urgent-confirm-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Non-blocking Post-Export Coffee Tip Card */
+    .coffee-tip-card {
+      position: fixed; right: 20px; bottom: 20px; z-index: 55;
+      width: 340px; max-width: calc(100vw - 24px);
+      background: #fff; border: 1px solid #FED7AA; border-radius: 14px; padding: 14px 16px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(217, 119, 6, 0.12);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .coffee-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .coffee-tip-title { font-size: 13px; font-weight: 700; color: var(--ink-1); }
+    .coffee-tip-close {
+      border: none; background: var(--subtle); color: var(--ink-3); width: 24px; height: 24px;
+      border-radius: 6px; font-size: 16px; line-height: 1; cursor: pointer;
+    }
+    .coffee-tip-desc { margin: 0; font-size: 12px; color: var(--ink-2); }
+    .coffee-qr-panel {
+      display: flex; align-items: center; gap: 11px; padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .coffee-qr-panel img { width: 104px; height: 104px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
+    .coffee-qr-meta { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); }
+    .coffee-qr-meta strong { color: var(--ink-1); font-size: 12.5px; }
+
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 90;
       background: #0F172A; color: #fff; padding: 9px 18px; border-radius: 999px;
@@ -281,7 +363,7 @@
         <div class="tpl-row">
           <button type="button" class="tpl-chip" data-tpl="ai">AI 效率干货</button>
           <button type="button" class="tpl-chip" data-tpl="dev">技术踩坑复盘</button>
-          <button type="button" class="tpl-chip" data-tpl="career">职场清单</button>
+          <button type="button" class="tpl-chip" data-tpl="career">年终总结模板</button>
         </div>
       </div>
 
@@ -289,7 +371,7 @@
         <textarea id="mdInput" class="md-textarea" spellcheck="false"></textarea>
 
         <div class="editor-tools">
-          <span class="editor-hint">支持 <code># 标题</code> <code>## 小节</code> <code>- 列表</code> <code>> 金句高亮</code> <code>**加粗**</code></span>
+          <span class="editor-hint">支持 `# 标题` `## 小节` `- 列表` `> 金句高亮` `**加粗**`</span>
           <button id="btnAutoPaginate" type="button" class="btn btn-outline btn-xs">⚡ 一键智能自动分页</button>
         </div>
 
@@ -352,7 +434,7 @@
       <div class="tool-links">
         <a href="https://zidliu11-ops.github.io/piaohui/" target="_blank" rel="noopener noreferrer">🧾 票汇 Pro — 纯本地电子发票汇总 Excel + 查重 + A4 双拼打印 ↗</a>
         <a href="https://zidliu11-ops.github.io/crystal-ai-demo/" target="_blank" rel="noopener noreferrer">💎 CrystalCraft Studio — Three.js 3D 光学水晶定制与外贸 BOM 报价台 ↗</a>
-        <a href="https://github.com/zidliu11-ops/export-ai-n8n-workflows" target="_blank" rel="noopener noreferrer">⚡ 5 合 1 外贸与企业 AI 自动化 n8n 生产级工作流 JSON ↗</a>
+        <a href="https://github.com/zidliu11-ops/export-ai-n8n-workflows" target="_blank" rel="noopener noreferrer">⚡ 5 合 1 跨境外贸与企业 AI 自动化 n8n 生产级工作流 JSON ↗</a>
         <span style="color:#64748B;margin-top:4px;">企业工具 / AI 工作流定制合作：<code>zid.liu11@gmail.com</code></span>
       </div>
     </div>
@@ -381,8 +463,24 @@
           <p style="margin-top:4px;">纯本地无广告工具靠大家支持持续迭代 ☕；<strong>赞赏满 ¥9.9</strong> 将截图发至邮箱 <code>zid.liu11@gmail.com</code>，极速回复《红薯卡 + 票汇 Pro》双工具通用永久激活码。</p>
         </div>
       </div>
+      <div id="urgentPassBox" class="urgent-box">
+        <div class="urgent-row">
+          <div class="urgent-copy">
+            <strong>急用排版等不及邮件？</strong>
+            <span id="urgentPassSub">微信扫码赞赏 ¥9.9 后，可立即自助解锁本机 7 天应急通道（含全部 6 套主题与无限批量导出）</span>
+          </div>
+          <button id="btnUrgentPass" type="button" class="btn btn-amber btn-xs">我已完成赞赏 · 解锁本机 7 天应急通道</button>
+        </div>
+        <div id="urgentConfirmBox" class="urgent-confirm hidden">
+          <p>独立开发免登录零水印，全凭诚信维持。请确认您已通过上方微信赞赏码完成 <strong>¥9.9</strong> 赞赏（后续发截图至 <code>zid.liu11@gmail.com</code> 仍可换取跨设备永久激活码）。</p>
+          <div class="urgent-confirm-acts">
+            <button id="btnConfirmUrgentPass" type="button" class="btn btn-emerald btn-xs" disabled>请稍候确认 (3s)</button>
+            <button id="btnCancelUrgentPass" type="button" class="btn btn-ghost btn-xs">先去扫码</button>
+          </div>
+        </div>
+      </div>
       <div>
-        <div style="font-size:12px;font-weight:600;margin-bottom:5px;color:#475569;">输入 Pro 激活码立即解锁：</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:5px;color:#475569;">输入 Pro 永久激活码跨设备解锁：</div>
         <div class="key-row">
           <input id="inpKey" type="text" placeholder="PHPRO-XXXX-XXXX-XXXX" />
           <button id="btnActivate" type="button" class="btn btn-emerald">立即激活</button>
@@ -392,11 +490,30 @@
     </div>
   </div>
 
+  <!-- Non-blocking Post-Export Coffee Tip Toast/Card -->
+  <aside id="coffeeTipCard" class="coffee-tip-card hidden" role="status" aria-live="polite">
+    <div class="coffee-tip-head">
+      <span id="coffeeTipTitle" class="coffee-tip-title">🎉 1080×1440 无水印高清卡片已保存！</span>
+      <button id="btnCloseCoffeeTip" type="button" class="coffee-tip-close" aria-label="关闭">&times;</button>
+    </div>
+    <p class="coffee-tip-desc">免登录无水印纯本地排版，如果帮你省下了作图时间：</p>
+    <button id="btnShowCoffeeQr" type="button" class="btn btn-warm btn-sm">☕ 省了30分钟？扫码 ¥1–¥5 请喝咖啡，无需发邮件</button>
+    <div id="coffeeQrPanel" class="coffee-qr-panel hidden">
+      <img src="https://raw.githubusercontent.com/zidliu11-ops/export-ai-n8n-workflows/main/wechat-tip-qr.jpg" alt="微信赞赏码" />
+      <div class="coffee-qr-meta">
+        <strong>微信扫码随心请喝咖啡 ☕</strong>
+        <span>无需发邮件，感谢支持独立开发！</span>
+        <button id="btnCoffeeOpenPro" type="button" class="link-btn">赞赏满 ¥9.9？解锁全部主题 / 7天应急通道 →</button>
+      </div>
+    </div>
+  </aside>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // Shared offline checksum license verification (compatible with Piaohui Pro keys!)
+    // Shared offline checksum license + 7-day urgent honor pass (compatible with Piaohui Pro!)
     const LICENSE_KEY = 'piaohui_pro_license_v1';
+    const URGENT_PASS_KEY = 'piaohui_urgent_pass_until';
     const SALT = 'PH2026-LOCAL-INVOICE-FLOW';
     function fnv1a(str) {
       let h = 0x811c9dc5;
@@ -408,7 +525,26 @@
       if (!m) return false;
       return fnv1a(`${m[1]}-${m[2]}-${SALT}`).slice(-4) === m[3];
     }
-    let isPro = (() => { try { return verifyKey(localStorage.getItem(LICENSE_KEY)); } catch { return false; } })();
+    function hasPermanentLicense() {
+      try { return verifyKey(localStorage.getItem(LICENSE_KEY)); } catch { return false; }
+    }
+    function getUrgentPassUntil() {
+      try { const ts = Number(localStorage.getItem(URGENT_PASS_KEY)); return Number.isFinite(ts) ? ts : 0; } catch { return 0; }
+    }
+    function isUrgentPassActive() {
+      return getUrgentPassUntil() > Date.now();
+    }
+    function activateUrgentPass(days = 7) {
+      const until = Date.now() + days * 24 * 60 * 60 * 1000;
+      try { localStorage.setItem(URGENT_PASS_KEY, String(until)); } catch {}
+      return until;
+    }
+    function getPlanMode() {
+      if (hasPermanentLicense()) return 'pro_permanent';
+      if (isUrgentPassActive()) return 'pro_urgent';
+      return 'free';
+    }
+    let isPro = getPlanMode() !== 'free';
 
     const THEMES = [
       {
@@ -482,13 +618,28 @@
       btnOpenPro: $('btnOpenPro'),
       btnOpenProBottom: $('btnOpenProBottom'),
       btnCloseModal: $('btnCloseModal'),
+      urgentPassBox: $('urgentPassBox'),
+      urgentPassSub: $('urgentPassSub'),
+      btnUrgentPass: $('btnUrgentPass'),
+      urgentConfirmBox: $('urgentConfirmBox'),
+      btnConfirmUrgentPass: $('btnConfirmUrgentPass'),
+      btnCancelUrgentPass: $('btnCancelUrgentPass'),
       inpKey: $('inpKey'),
       btnActivate: $('btnActivate'),
       keyMsg: $('keyMsg'),
+      coffeeTipCard: $('coffeeTipCard'),
+      coffeeTipTitle: $('coffeeTipTitle'),
+      btnCloseCoffeeTip: $('btnCloseCoffeeTip'),
+      btnShowCoffeeQr: $('btnShowCoffeeQr'),
+      coffeeQrPanel: $('coffeeQrPanel'),
+      btnCoffeeOpenPro: $('btnCoffeeOpenPro'),
       toast: $('toast'),
     };
 
     let toastTimer = null;
+    let urgentTimer = null;
+    let cardSupportShown = false;
+
     function showToast(msg) {
       els.toast.textContent = msg;
       els.toast.classList.remove('hidden');
@@ -496,15 +647,55 @@
       toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2600);
     }
 
+    function resetUrgentConfirm() {
+      clearInterval(urgentTimer);
+      urgentTimer = null;
+      els.urgentConfirmBox.classList.add('hidden');
+      els.btnConfirmUrgentPass.disabled = true;
+      els.btnConfirmUrgentPass.textContent = '请稍候确认 (3s)';
+    }
+
+    function closeProModal() {
+      resetUrgentConfirm();
+      els.proModal.classList.add('hidden');
+    }
+
+    function promptCardSupport(label = '1080×1440 无水印高清卡片') {
+      if (isPro || cardSupportShown) return;
+      cardSupportShown = true;
+      setTimeout(() => {
+        if (isPro) return;
+        els.coffeeTipTitle.textContent = `🎉 ${label}已保存至本地！`;
+        els.coffeeQrPanel.classList.add('hidden');
+        els.coffeeTipCard.classList.remove('hidden');
+      }, 650);
+    }
+
     function updatePlanUI() {
-      if (isPro) {
+      const mode = getPlanMode();
+      isPro = mode !== 'free';
+      els.planPill.classList.remove('pro', 'urgent');
+      if (mode === 'pro_permanent') {
         els.planPill.textContent = 'Pro 永久版已激活';
         els.planPill.classList.add('pro');
-        els.btnOpenPro.textContent = 'Pro 已激活 ✓';
+        els.btnOpenPro.textContent = 'Pro 永久版 ✓';
+        els.urgentPassBox.classList.add('hidden');
+        els.coffeeTipCard.classList.add('hidden');
+      } else if (mode === 'pro_urgent') {
+        const untilDate = new Date(getUrgentPassUntil()).toLocaleDateString('zh-CN');
+        els.planPill.textContent = '7天应急通道已解锁';
+        els.planPill.classList.add('urgent');
+        els.btnOpenPro.textContent = '应急 Pro 生效中 ✓';
+        els.urgentPassBox.classList.remove('hidden');
+        els.urgentPassSub.textContent = `本机 7 天应急通道已生效（至 ${untilDate}），输入永久激活码可跨设备永久使用。`;
+        els.btnUrgentPass.classList.add('hidden');
+        els.coffeeTipCard.classList.add('hidden');
       } else {
         els.planPill.textContent = '免费无水印版';
-        els.planPill.classList.remove('pro');
         els.btnOpenPro.textContent = '解锁全部 6 套主题 & 无限分页 ¥9.9';
+        els.urgentPassBox.classList.remove('hidden');
+        els.urgentPassSub.textContent = '微信扫码赞赏 ¥9.9 后，可立即自助解锁本机 7 天应急通道（含全部 6 套主题与无限批量导出）';
+        els.btnUrgentPass.classList.remove('hidden');
       }
       renderThemePicker();
     }
@@ -516,6 +707,7 @@
       } else {
         els.proNotice.classList.add('hidden');
       }
+      resetUrgentConfirm();
       els.keyMsg.textContent = '';
       els.proModal.classList.remove('hidden');
     }
@@ -770,25 +962,16 @@
         `)
         .join('');
 
-      let cardSupportShown = false;
-      function promptCardSupport() {
-        if (isPro || cardSupportShown) return;
-        cardSupportShown = true;
-        setTimeout(() => {
-          openProModal('🎉 1080×1440 高清无水印卡片已保存！如果红薯卡帮你省下了排版时间，欢迎微信扫码随心请作者喝杯咖啡（¥1–¥5），或 ¥9.9 一次买断解锁全部 6 套主题与双工具 Pro！');
-        }, 900);
-      }
-
       els.cardsDesk.querySelectorAll('button[data-dl]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.dl);
           if (!isPro && idx >= 3) {
-            openProModal('免费版支持导出前 3 张无水印高清卡片，解锁 ¥9.9 永久 Pro 版即可无限批量导出全部卡片！');
+            openProModal('免费版支持导出前 3 张无水印高清卡片，微信赞赏 ¥9.9 可立即开启 7 天应急通道或获取跨设备永久 Pro！');
             return;
           }
           downloadUrl(renderedCards[idx], `CardCraft_0${idx + 1}.png`);
           showToast(`已导出第 ${idx + 1} 张 1080×1440 高清卡片 PNG`);
-          promptCardSupport();
+          promptCardSupport(`第 ${idx + 1} 张 1080×1440 无水印高清卡片`);
         });
       });
     }
@@ -834,10 +1017,22 @@
         setTimeout(() => downloadUrl(renderedCards[i], `CardCraft_${String(i + 1).padStart(2, '0')}.png`), i * 220);
       }
       if (!isPro && renderedCards.length > 3) {
-        openProModal(`已免费导出前 3 张无水印高清卡片！剩余 ${renderedCards.length - 3} 张解锁 ¥9.9 永久 Pro 版即可一键全量导出。`);
+        openProModal(`已免费导出前 3 张无水印高清卡片！剩余 ${renderedCards.length - 3} 张微信赞赏 ¥9.9 可立即开启 7 天应急通道或获取永久 Pro。`);
       } else {
         showToast(`已批量导出全部 ${limit} 张 1080×1440 高清 PNG`);
+        promptCardSupport(`全部 ${limit} 张 1080×1440 无水印高清卡片`);
       }
+    });
+
+    els.btnShowCoffeeQr.addEventListener('click', () => {
+      els.coffeeQrPanel.classList.toggle('hidden');
+    });
+    els.btnCloseCoffeeTip.addEventListener('click', () => {
+      els.coffeeTipCard.classList.add('hidden');
+    });
+    els.btnCoffeeOpenPro.addEventListener('click', () => {
+      els.coffeeTipCard.classList.add('hidden');
+      openProModal();
     });
 
     document.querySelectorAll('.tpl-chip').forEach((chip) => {
@@ -854,19 +1049,50 @@
     });
 
     [els.btnOpenPro, els.btnOpenProBottom].forEach((b) => b.addEventListener('click', () => openProModal()));
-    els.btnCloseModal.addEventListener('click', () => els.proModal.classList.add('hidden'));
-    els.proModal.addEventListener('click', (e) => { if (e.target === els.proModal) els.proModal.classList.add('hidden'); });
+    els.btnCloseModal.addEventListener('click', closeProModal);
+    els.proModal.addEventListener('click', (e) => { if (e.target === els.proModal) closeProModal(); });
+
+    els.btnUrgentPass.addEventListener('click', () => {
+      els.urgentConfirmBox.classList.remove('hidden');
+      clearInterval(urgentTimer);
+      let remain = 3;
+      els.btnConfirmUrgentPass.disabled = true;
+      els.btnConfirmUrgentPass.textContent = `请稍候确认 (${remain}s)`;
+      urgentTimer = setInterval(() => {
+        remain -= 1;
+        if (remain <= 0) {
+          clearInterval(urgentTimer);
+          urgentTimer = null;
+          els.btnConfirmUrgentPass.disabled = false;
+          els.btnConfirmUrgentPass.textContent = '确认已赞赏 ¥9.9 · 立即解锁 7 天应急通道';
+        } else {
+          els.btnConfirmUrgentPass.textContent = `请稍候确认 (${remain}s)`;
+        }
+      }, 1000);
+    });
+
+    els.btnCancelUrgentPass.addEventListener('click', resetUrgentConfirm);
+
+    els.btnConfirmUrgentPass.addEventListener('click', () => {
+      if (els.btnConfirmUrgentPass.disabled) return;
+      activateUrgentPass(7);
+      resetUrgentConfirm();
+      updatePlanUI();
+      els.keyMsg.textContent = '感谢支持！已解锁本机 7 天应急通道（全部 6 套杂志主题与无限张数导出已开启）。';
+      els.keyMsg.className = 'key-msg ok';
+      showToast('本机 7 天应急通道已解锁！');
+      setTimeout(closeProModal, 1000);
+    });
 
     els.btnActivate.addEventListener('click', () => {
       const k = els.inpKey.value.trim().toUpperCase();
       if (verifyKey(k)) {
-        isPro = true;
         try { localStorage.setItem(LICENSE_KEY, k); } catch {}
         updatePlanUI();
         els.keyMsg.textContent = '激活成功！全部 6 套杂志主题与无限张数批量导出已永久解锁。';
         els.keyMsg.className = 'key-msg ok';
         showToast('CardCraft Pro 永久版已激活！');
-        setTimeout(() => els.proModal.classList.add('hidden'), 1000);
+        setTimeout(closeProModal, 1000);
       } else {
         els.keyMsg.textContent = '激活码无效，请核对格式（PHPRO-XXXX-XXXX-XXXX）。';
         els.keyMsg.className = 'key-msg err';
