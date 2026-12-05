@@ -289,7 +289,7 @@
         <textarea id="mdInput" class="md-textarea" spellcheck="false"></textarea>
 
         <div class="editor-tools">
-          <span class="editor-hint">支持 `# 标题` `## 小节` `- 列表` `> 金句高亮` `**加粗**`</span>
+          <span class="editor-hint">支持 <code># 标题</code> <code>## 小节</code> <code>- 列表</code> <code>> 金句高亮</code> <code>**加粗**</code></span>
           <button id="btnAutoPaginate" type="button" class="btn btn-outline btn-xs">⚡ 一键智能自动分页</button>
         </div>
 
@@ -352,7 +352,7 @@
       <div class="tool-links">
         <a href="https://zidliu11-ops.github.io/piaohui/" target="_blank" rel="noopener noreferrer">🧾 票汇 Pro — 纯本地电子发票汇总 Excel + 查重 + A4 双拼打印 ↗</a>
         <a href="https://zidliu11-ops.github.io/crystal-ai-demo/" target="_blank" rel="noopener noreferrer">💎 CrystalCraft Studio — Three.js 3D 光学水晶定制与外贸 BOM 报价台 ↗</a>
-        <a href="https://github.com/zidliu11-ops/export-ai-n8n-workflows" target="_blank" rel="noopener noreferrer">⚡ 5 合 1 跨境外贸与企业 AI 自动化 n8n 生产级工作流 JSON ↗</a>
+        <a href="https://github.com/zidliu11-ops/export-ai-n8n-workflows" target="_blank" rel="noopener noreferrer">⚡ 5 合 1 外贸与企业 AI 自动化 n8n 生产级工作流 JSON ↗</a>
         <span style="color:#64748B;margin-top:4px;">企业工具 / AI 工作流定制合作：<code>zid.liu11@gmail.com</code></span>
       </div>
     </div>
@@ -377,8 +377,8 @@
       <div class="modal-pay">
         <img src="https://raw.githubusercontent.com/zidliu11-ops/export-ai-n8n-workflows/main/wechat-tip-qr.jpg" alt="微信赞赏码" />
         <div>
-          <strong style="font-size:13px;">微信扫码赞赏 ¥9.9 获取永久激活码</strong>
-          <p style="margin-top:4px;">赞赏后将截图发送至邮箱 <code>zid.liu11@gmail.com</code>（或前往面包多「极简效率工坊」主页），即刻发放专属永久激活码。</p>
+          <strong style="font-size:13px;">微信扫码随心赞赏（¥1–¥5 请喝咖啡 / ¥9.9 解锁双工具 Pro）</strong>
+          <p style="margin-top:4px;">纯本地无广告工具靠大家支持持续迭代 ☕；<strong>赞赏满 ¥9.9</strong> 将截图发至邮箱 <code>zid.liu11@gmail.com</code>，极速回复《红薯卡 + 票汇 Pro》双工具通用永久激活码。</p>
         </div>
       </div>
       <div>
@@ -770,6 +770,15 @@
         `)
         .join('');
 
+      let cardSupportShown = false;
+      function promptCardSupport() {
+        if (isPro || cardSupportShown) return;
+        cardSupportShown = true;
+        setTimeout(() => {
+          openProModal('🎉 1080×1440 高清无水印卡片已保存！如果红薯卡帮你省下了排版时间，欢迎微信扫码随心请作者喝杯咖啡（¥1–¥5），或 ¥9.9 一次买断解锁全部 6 套主题与双工具 Pro！');
+        }, 900);
+      }
+
       els.cardsDesk.querySelectorAll('button[data-dl]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.dl);
@@ -779,6 +788,7 @@
           }
           downloadUrl(renderedCards[idx], `CardCraft_0${idx + 1}.png`);
           showToast(`已导出第 ${idx + 1} 张 1080×1440 高清卡片 PNG`);
+          promptCardSupport();
         });
       });
     }
